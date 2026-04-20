@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>EasyApply</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      width: 380px;
+      background: #ffffff;
+      color: #020617;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 16px 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 28px;
+      height: 28px;
+      background: #0164ff;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-logo svg {
+      width: 14px;
+      height: 14px;
+      fill: #ffffff;
+    }
+
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #020617;
+      line-height: 1.2;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      padding: 12px 20px 0;
+      border-bottom: 1.5px solid #f1f5f9;
+      margin-top: 12px;
+    }
+
+    .tab {
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1.5px;
+      transition: color 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .tab.active {
+      color: #0164ff;
+      border-bottom-color: #0164ff;
+    }
+
+    .tab:hover:not(.active) {
+      color: #475569;
+    }
+
+    /* ── Panels ── */
+    .panel {
+      display: none;
+      padding: 20px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* ── Hint box ── */
+    .hint {
+      background: #f8fafc;
+      border: 1.5px solid #f1f5f9;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .hint strong {
+      color: #334155;
+      font-weight: 600;
+    }
+
+    /* ── Form ── */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      font-size: 13px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+      font-family: inherit;
+      color: #020617;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-group input::placeholder {
+      color: #cbd5e1;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: #f1f5f9;
+      margin: 16px 0;
+    }
+
+    /* ── Save button ── */
+    .save-btn {
+      width: 100%;
+      height: 36px;
+      background: linear-gradient(135deg, #0164ff 0%, #0052cc 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: -0.02em;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 4px rgba(1, 100, 255, 0.2);
+    }
+
+    .save-btn:hover {
+      background: linear-gradient(135deg, #005bb5 0%, #0047a3 100%);
+      box-shadow: 0 4px 8px rgba(1, 100, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .save-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ── History ── */
+    .history-empty {
+      text-align: center;
+      padding: 32px 0 20px;
+    }
+
+    .history-empty .empty-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .history-empty .empty-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: #94a3b8;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .history-empty p {
+      font-size: 12px;
+      line-height: 1.7;
+      color: #94a3b8;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-entry {
+      border: 1.5px solid #f1f5f9;
+      border-radius: 9px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .history-entry:hover {
+      border-color: #dbeafe;
+      background: #f8fafc;
+    }
+
+    .history-entry-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .history-company {
+      font-size: 13px;
+      font-weight: 700;
+      color: #020617;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-method {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: #eff6ff;
+      color: #0164ff;
+      white-space: nowrap;
+    }
+
+    .history-method.individual {
+      background: #f0fdf4;
+      color: #16a34a;
+    }
+
+    .history-title {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .history-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .clear-btn {
+      font-size: 11px;
+      color: #94a3b8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+      transition: color 0.15s;
+    }
+
+    .clear-btn:hover {
+      color: #ef4444;
+    }
+
+    /* ── Toast ── */
+    #popup-toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #fff;
+      z-index: 9999;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <div class="header-logo">
+      <!-- Lightning bolt icon -->
+      <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z" />
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>EasyApply</h1>
+      <p>Job application URL autofiller</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="links">My Links</div>
+    <div class="tab" data-tab="history">History</div>
+  </div>
+
+  <!-- Links Panel -->
+  <div class="panel active" id="panel-links">
+
+    <div class="hint">
+      <strong>How to fill:</strong> right-click any input &rarr; EasyApply &rarr; choose a link, or right-click anywhere
+      &rarr; EasyApply &rarr; Fill whole page.<br />
+      Shortcuts: <strong>Alt+Shift+G</strong> &nbsp;/&nbsp; <strong>L</strong> &nbsp;/&nbsp; <strong>K</strong>
+    </div>
+
+    <div class="form-group">
+      <label for="github">GitHub</label>
+      <input id="github" type="url" placeholder="https://github.com/yourname" />
+    </div>
+
+    <div class="form-group">
+      <label for="linkedin">LinkedIn</label>
+      <input id="linkedin" type="url" placeholder="https://linkedin.com/in/yourname" />
+    </div>
+
+    <div class="form-group">
+      <label for="website">Portfolio / Website</label>
+      <input id="website" type="url" placeholder="https://yourwebsite.com" />
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="save-btn" id="saveBtn">Save links</button>
+
+  </div>
+
+  <!-- History Panel -->
+  <div class="panel" id="panel-history">
+
+    <div class="history-header">
+      <span class="history-count" id="historyCount"></span>
+      <button class="clear-btn" id="clearBtn">Clear all</button>
+    </div>
+
+    <div class="history-empty" id="historyEmpty">
+      <div class="empty-icon">
+        <!-- Clipboard icon -->
+        <svg viewBox="0 0 24 24">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+          <rect x="9" y="3" width="6" height="4" rx="1" ry="1" />
+          <line x1="9" y1="12" x2="15" y2="12" />
+          <line x1="9" y1="16" x2="13" y2="16" />
+        </svg>
+      </div>
+      <p>No applications tracked yet.<br />Use EasyApply to fill a form<br />and it will appear here.</p>
+    </div>
+
+    <div class="history-list" id="historyList"></div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
