@@ -38,19 +38,19 @@
       "suggested_key": {
         "default": "Alt+Shift+G"
       },
-      "description": "Paste GitHub URL into focused field"
+      "description": "Copy GitHub URL to clipboard"
     },
     "paste-linkedin": {
       "suggested_key": {
         "default": "Alt+Shift+L"
       },
-      "description": "Paste LinkedIn URL into focused field"
+      "description": "Copy LinkedIn URL to clipboard"
     },
     "paste-website": {
       "suggested_key": {
         "default": "Alt+Shift+K"
       },
-      "description": "Paste Portfolio URL into focused field"
+      "description": "Copy Portfolio URL to clipboard"
     }
   },
   "action": {

@@ -39,11 +39,19 @@ for (const field of FIELDS) {
 document.getElementById("saveBtn").addEventListener("click", () => {
   const values = {};
   const missing = [];
+  const invalid = [];
 
   for (const field of FIELDS) {
     const val = document.getElementById(field).value.trim();
-    if (!val) missing.push(field);
-    else values[field] = val;
+    if (!val) {
+      missing.push(field);
+      continue;
+    }
+    if (!isValidUrl(val)) {
+      invalid.push(field);
+      continue;
+    }
+    values[field] = val;
   }
 
   if (missing.length > 0) {
@@ -51,11 +59,29 @@ document.getElementById("saveBtn").addEventListener("click", () => {
     return;
   }
 
+  if (invalid.length > 0) {
+    showToast(`Invalid URL in: ${invalid.join(", ")}`, "error");
+    return;
+  }
+
   chrome.storage.sync.set(values, () => {
+    if (chrome.runtime.lastError) {
+      showToast("Could not save. Try again.", "error");
+      return;
+    }
     chrome.storage.local.remove(FIELDS.map((f) => `${f}Temp`));
     showToast("Saved!", "success");
   });
 });
+
+function isValidUrl(str) {
+  try {
+    const u = new URL(str);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 // ─── History ──────────────────────────────────────────────────────────────────
 

@@ -1,13 +1,13 @@
 // content.js
 // Responsibilities: detect input fields, fill values, paste into focused element, track applications.
-// All DOM interaction lives here — never in background.js.
+// All DOM interaction lives here, never in background.js.
 
 // ─── Field Definitions ────────────────────────────────────────────────────────
 
 const FIELD_DEFS = [
   { key: "github", label: "GitHub", patterns: [/git\s*hub/i] },
   { key: "linkedin", label: "LinkedIn", patterns: [/linked\s*in/i] },
-  // "url" and "link" intentionally excluded — too broad, matches "GitHub URL" labels
+  // "url" and "link" intentionally excluded. Too broad, matches "GitHub URL" labels.
   { key: "website", label: "Portfolio", patterns: [/website|portfolio|personal\s*site|homepage|personal\s*website/i] },
 ];
 
@@ -19,15 +19,24 @@ const state = { values: {} };
 // When all 3 are pasted, an application entry is logged.
 const pastedThisPage = new Set();
 
-// Load saved URLs from sync storage.
+// Load saved URLs from sync storage. Resolves when state.values is populated.
+// Message handlers must await this. Otherwise, on tabs where content.js was
+// just injected on demand, messages can fire before storage finishes loading.
 function loadValues() {
   return new Promise((resolve) => {
     chrome.storage.sync.get(["github", "linkedin", "website"], (data) => {
-      state.values = data || {};
+      if (chrome.runtime.lastError) {
+        console.warn("[EasyApply] storage read failed:", chrome.runtime.lastError.message);
+        state.values = {};
+      } else {
+        state.values = data || {};
+      }
       resolve();
     });
   });
 }
+
+const ready = loadValues();
 
 // Keep values fresh if user updates them in the popup without reloading the page.
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -57,7 +66,7 @@ function fillAll() {
   } else {
     const hasAnySaved = FIELD_DEFS.some((d) => state.values[d.key]);
     if (!hasAnySaved) {
-      showToast("No URLs saved — open EasyApply to add them", "error");
+      showToast("No URLs saved. Open EasyApply to add them.", "error");
     } else {
       showToast("No matching fields found on this page", "error");
     }
@@ -159,13 +168,31 @@ function parseCompany(url) {
 
 // ─── Set Value ────────────────────────────────────────────────────────────────
 
+// Frameworks like React track input values internally and overwrite naive
+// `.value = ...` assignments on the next render. Calling the native setter on
+// the prototype bypasses that tracking so React picks the new value up cleanly.
 function setValue(el, val) {
   if (!val || el.value === val) return false;
   el.focus();
-  el.value = val;
+
+  const proto = el.tagName === "TEXTAREA"
+    ? window.HTMLTextAreaElement.prototype
+    : window.HTMLInputElement.prototype;
+  const nativeSetter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+
+  try {
+    if (nativeSetter) {
+      nativeSetter.call(el, val);
+    } else {
+      el.value = val;
+    }
+  } catch {
+    el.value = val;
+  }
+
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
-  return true;
+  return el.value === val;
 }
 
 // ─── Field Detection ──────────────────────────────────────────────────────────
@@ -267,12 +294,15 @@ function showToast(msg, type = "success") {
 }
 
 // ─── Message Listener ─────────────────────────────────────────────────────────
+// Keyboard shortcuts no longer route through here. They run via
+// chrome.scripting.executeScript directly from background.js.
 
 chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.type === "FILL_ALL") fillAll();
-  if (msg.type === "PASTE_FIELD") pasteIntoFocused(msg.field);
+  ready.then(() => {
+    if (msg.type === "FILL_ALL") fillAll();
+    if (msg.type === "PASTE_FIELD") pasteIntoFocused(msg.field);
+  });
 });
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
-
-loadValues();
+// loadValues() is invoked at the top of the file as `const ready = loadValues()`.
